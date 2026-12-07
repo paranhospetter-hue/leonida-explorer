@@ -33,17 +33,27 @@ function category(p){ if(p.safe)return 'safe'; const tags=new Set((p.tags||[]).m
 function mapIconType(p){
   if(p.safe)return 'safe';
   const tags=new Set((p.tags||[]).map(t=>String(t).toLowerCase().replace(/^#/,'').trim()));
-  if(tags.has('safehouse')||tags.has('residential'))return 'house';
+  if(tags.has('safehouse'))return 'safehouse';
+  if(tags.has('residential'))return 'house';
   if(tags.has('hotel'))return 'hotel';
-  if(['guns','gun','weapons'].some(t=>tags.has(t)))return 'weapons';
-  if(['gas'].some(t=>tags.has(t)))return 'gas';
+  if(['guns','gun','weapons'].some(t=>tags.has(t)))return 'ammunation';
+  if(['weapon-locker','weaponlocker'].some(t=>tags.has(t)))return 'weapon-locker';
+  if(['gas'].some(t=>tags.has(t)))return 'gas-station';
   if(['pay\'n\'spray','modshop','bikeshop','garage'].some(t=>tags.has(t)))return 'vehicle';
   if(['hair','tattoos'].some(t=>tags.has(t)))return 'barber';
-  if(['clothes','clothing','shoes'].some(t=>tags.has(t)))return 'clothes';
+  if(['clothes','clothing','shoes'].some(t=>tags.has(t)))return 'clothing-store';
   if(['food','fastfood','restaurant','bar','drinks','liquor'].some(t=>tags.has(t)))return 'food';
   if(['supermarket','vendor'].some(t=>tags.has(t)))return 'grocery';
+  if(['electronics'].some(t=>tags.has(t)))return 'electronics-store';
   if(['electronics','jewels','pawn','diamonds'].some(t=>tags.has(t)))return 'shop';
   if(tags.has('atm'))return 'atm';
+  if(tags.has('gym'))return 'gym';
+  if(tags.has('golf'))return 'golf';
+  if(tags.has('pool'))return 'pool';
+  if(tags.has('fishing'))return 'fishing';
+  if(tags.has('shooting-range'))return 'shooting-range';
+  if(tags.has('cctv'))return 'cctv';
+  if(tags.has('ev-charging'))return 'ev-charging';
   if(tags.has('bank'))return 'bank';
   if(['hospital','pharmacy'].some(t=>tags.has(t)))return 'health';
   if(['police','jail'].some(t=>tags.has(t)))return 'law';
@@ -81,10 +91,14 @@ const MAP_ICONS={
  other:'<circle cx="8" cy="8" r="5"/><path d="M8 5v6M5 8h6"/>'
 };
 function markerSvg(type){return '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">'+(MAP_ICONS[type]||MAP_ICONS.other)+'</g></svg>';}
+const GAME_ICON_BASE='https://www.gtabase.com/images/gta-6/icons/game/';
+const GAME_ICON_FILES={safehouse:'safehouse.png',wardrobe:'wardrobe.png',gym:'gym.png',grocery:'grocery.png',ammunation:'ammunation.png','weapon-locker':'weapon-locker.png','clothing-store':'clothing-store.png','electronics-store':'electronics-store.png',barber:'barber.png',atm:'atm.png',paynspray:'paynspray.png','modshop-car':'modshop-car.png','modshop-bike':'modshop-bike.png','modshop-specialty':'modshop-specialty.png','gas-station':'gas-station.png','ev-charging':'ev-charging.png','shooting-range':'shooting-range.png',golf:'golf.png',pool:'pool.png',fishing:'fishing.png',cctv:'cctv.png'};
+function markerImage(type){const file=GAME_ICON_FILES[type];return file?'<img src="'+GAME_ICON_BASE+file+'" alt="" aria-hidden="true">':markerSvg(type);}
+
 function regionMatch(p,region){const a=(p.inGameAddress||'').toLowerCase();const map={'Vice City':['vice city','vice beach','washington beach','miami beach'],'Leonida Keys':['keys','key largo','key west'],'Grassrivers':['grassrivers','grass river'],'Port Gellhorn':['port gellhorn','gellhorn'],'Ambrosia':['ambrosia'],'Mount Kalaga':['kalaga','mount kalaga']};return (map[region]||[region.toLowerCase()]).some(term=>a.includes(term));}
 function safePlaces(){return state.safes.map(s=>({id:'safe-'+s.slug,inGameAddress:s.name+', '+(s.region||'Leonida'),realWorldAddress:s.where||'',inGameCoordinates:s.inGameCoordinates?[s.inGameCoordinates.x/2,-s.inGameCoordinates.y/2]:null,tags:['safe',s.category||''],confidence:s.status==='verified'?'SUPPORTED':'UNKNOWN',safe:s}));}
 function visible(){const q=state.query.toLocaleLowerCase('pt-BR');const safes=safePlaces();const source=state.category==='safe'?safes:state.category==='all'?[...state.places,...safes]:state.places;return source.filter(p=>(state.category==='all'||category(p)===state.category)&& (state.region==='all'||regionMatch(p,state.region)) && (!$('#favorites').classList.contains('active')||state.favorites.has(p.id)) && (!state.hideFound||!state.discovered.has(p.id)) && (!q||[title(p),p.realWorldAddress||'',p.safe?.clue||'',p.safe?.code||'',...(p.safe?.altCodes||[]),p.safe?.mission||'',...(p.tags||[])].join(' ').toLocaleLowerCase('pt-BR').includes(q)));}
-function render(){const list=visible();renderCategories();$('#filtered').textContent=list.length.toLocaleString('pt-BR');$('#count').textContent=`${state.places.length.toLocaleString('pt-BR')} locais · ${state.safes.length.toLocaleString('pt-BR')} códigos`;$('#progress').textContent=state.discovered.size.toLocaleString('pt-BR')+' descobertos';const pins=$('#pins');pins.innerHTML='';const resultBox=$('#results');const shown=list.slice(0,state.resultLimit);resultBox.innerHTML=shown.map(p=>'<button class="result-item" data-id="'+p.id+'"><span>'+escapeHtml(title(p))+'</span><small>'+escapeHtml((p.tags||[]).slice(0,2).join(' • ')||'Local comunitário')+'</small></button>').join('')||'<p class="result-hint">Nenhum local encontrado com esses filtros.</p>';$('#result-count').textContent=shown.length+' / '+list.length;if(list.length>shown.length)resultBox.insertAdjacentHTML('beforeend','<button class="more-results" id="more-results">Carregar mais locais</button>');$('#more-results')?.addEventListener('click',()=>{state.resultLimit+=12;render();});resultBox.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{const place=list.find(p=>p.id===el.dataset.id);if(place)select(place);});const bounds={x0:-32000,y0:-24000,w:40000,h:40000};for(const p of list){if(!p.inGameCoordinates)continue;const [x,y]=p.inGameCoordinates;const px=(x*2-bounds.x0)/bounds.w*100, py=(-y*2-bounds.y0)/bounds.h*100;if(px<0||px>100||py<0||py>100)continue;const el=document.createElement('button');const kind=category(p);const iconType=mapIconType(p);el.className='pin pin-'+iconType+' '+(p.confidence==='SUPPORTED'?'supported':'unknown')+(state.favorites.has(p.id)?' fav':'')+(state.selected?.id===p.id?' selected':'');el.style.left=px+'%';el.style.top=py+'%';el.title=title(p)+' · '+(categories[kind]||'Local');el.setAttribute('aria-label',el.title);el.innerHTML=markerSvg(iconType);el.onclick=()=>select(p);pins.append(el);} }
+function render(){const list=visible();renderCategories();$('#filtered').textContent=list.length.toLocaleString('pt-BR');$('#count').textContent=`${state.places.length.toLocaleString('pt-BR')} locais · ${state.safes.length.toLocaleString('pt-BR')} códigos`;$('#progress').textContent=state.discovered.size.toLocaleString('pt-BR')+' descobertos';const pins=$('#pins');pins.innerHTML='';const resultBox=$('#results');const shown=list.slice(0,state.resultLimit);resultBox.innerHTML=shown.map(p=>'<button class="result-item" data-id="'+p.id+'"><span>'+escapeHtml(title(p))+'</span><small>'+escapeHtml((p.tags||[]).slice(0,2).join(' • ')||'Local comunitário')+'</small></button>').join('')||'<p class="result-hint">Nenhum local encontrado com esses filtros.</p>';$('#result-count').textContent=shown.length+' / '+list.length;if(list.length>shown.length)resultBox.insertAdjacentHTML('beforeend','<button class="more-results" id="more-results">Carregar mais locais</button>');$('#more-results')?.addEventListener('click',()=>{state.resultLimit+=12;render();});resultBox.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{const place=list.find(p=>p.id===el.dataset.id);if(place)select(place);});const bounds={x0:-32000,y0:-24000,w:40000,h:40000};for(const p of list){if(!p.inGameCoordinates)continue;const [x,y]=p.inGameCoordinates;const px=(x*2-bounds.x0)/bounds.w*100, py=(-y*2-bounds.y0)/bounds.h*100;if(px<0||px>100||py<0||py>100)continue;const el=document.createElement('button');const kind=category(p);const iconType=mapIconType(p);el.className='pin pin-'+iconType+' '+(p.confidence==='SUPPORTED'?'supported':'unknown')+(state.favorites.has(p.id)?' fav':'')+(state.selected?.id===p.id?' selected':'');el.style.left=px+'%';el.style.top=py+'%';el.title=title(p)+' · '+(categories[kind]||'Local');el.setAttribute('aria-label',el.title);el.innerHTML=markerImage(iconType);el.onclick=()=>select(p);pins.append(el);} }
 function select(p) {
   state.selected = p;
   $('#detail').classList.add('detail-open');
