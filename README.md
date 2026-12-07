@@ -9,12 +9,16 @@ Mapa comunitário independente de GTA VI, adaptado para português brasileiro. O
 - `npm run dev`
 - `npm run build`
 
-O catálogo completo de 5.723 locais (em quatro arquivos JSON) e o mapa-base SVG estão versionados neste repositório; o site não depende de carregar esses arquivos do servidor de terceiros. Favoritos, locais descobertos e anotações ficam salvos localmente no navegador. Use Exportar/Importar para fazer backup do progresso.
+O catálogo comunitário de 5.723 locais (snapshot do Leonida Atlas v0.8.6) está versionado em quatro arquivos JSON, junto com o mapa-base SVG. O site não depende de carregar esses arquivos do servidor de terceiros. As posições são aproximadas e os registros marcados como UNKNOWN não devem ser tratados como confirmados. Favoritos, locais descobertos e anotações ficam salvos localmente no navegador. Use Exportar/Importar para fazer backup do progresso.
+
+## Testes de integridade
+
+Execute `npm test` para verificar os 5.723 registros, IDs únicos, coordenadas e presença do mapa-base. A mesma validação roda automaticamente antes da publicação.
 
 ## Créditos e licenças
 
 - Código adaptado da base Leonida Atlas, Copyright (C) 2026 Emanuel de Almeida, AGPL-3.0-only: https://github.com/lmdatech/gta6-leonida-atlas
-- Dados GTADB / Map GTA, CC BY 4.0: https://map.gtadb.org e https://creativecommons.org/licenses/by/4.0/
+- Snapshot de dados e cartografia GTADB / Map GTA incorporados a partir do Leonida Atlas v0.8.6; atribuição `gtadb.org` e colaboradores, CC BY 4.0: https://map.gtadb.org e https://creativecommons.org/licenses/by/4.0/
 - Cartografia é comunitária, aproximada e não oficial.
 - Projeto de fãs sem afiliação ou endosso da Rockstar Games / Take-Two Interactive.
 
