@@ -16,3 +16,11 @@
 .cat-all{width:100%;display:flex;justify-content:space-between;margin-bottom:7px}
 #hide-found.active{border-color:#d1b16e;color:#e7c57d;background:#30372a}
 @media(max-width:650px){.top-right{gap:4px}.top-right .ghost{padding:5px 6px;font-size:8px}.cat-group{padding:4px 0 2px}.cat-group-items{padding-left:7px}.cat-only{padding:6px 5px}}
+
+/* In-game GTA VI map artwork: display original PNG silhouettes without custom pictogram treatment. */
+.pin{width:30px;height:30px;padding:1px;border:0;background:transparent;box-shadow:0 1px 5px #07100d88;overflow:visible}
+.pin img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 2px #07100dcc)}
+.pin:has(img){border:0;background:transparent}
+.pin:has(img):hover,.pin:has(img).selected{box-shadow:none;filter:brightness(1.12) drop-shadow(0 0 3px #f4d48c)}
+.pin:has(img).fav{outline:2px solid #f0d28c;outline-offset:1px;border-radius:7px}
+.pin:has(img) svg{width:100%;height:100%}
