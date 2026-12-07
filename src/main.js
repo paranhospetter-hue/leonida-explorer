@@ -30,7 +30,66 @@ function category(p){ if(p.safe)return 'safe'; const tags=new Set((p.tags||[]).m
 function regionMatch(p,region){const a=(p.inGameAddress||'').toLowerCase();const map={'Vice City':['vice city','vice beach','washington beach','miami beach'],'Leonida Keys':['keys','key largo','key west'],'Grassrivers':['grassrivers','grass river'],'Port Gellhorn':['port gellhorn','gellhorn'],'Ambrosia':['ambrosia'],'Mount Kalaga':['kalaga','mount kalaga']};return (map[region]||[region.toLowerCase()]).some(term=>a.includes(term));}
 function visible(){const q=state.query.toLocaleLowerCase('pt-BR');const source=state.category==='safe'?state.safes.map(s=>({id:'safe-'+s.slug,inGameAddress:s.name+', '+(s.region||'Leonida'),realWorldAddress:s.where||'',tags:['safe',s.category||''],confidence:s.status==='verified'?'SUPPORTED':'UNKNOWN',safe:s})):state.places;return source.filter(p=>(state.category==='all'||category(p)===state.category)&& (state.region==='all'||regionMatch(p,state.region)) && (!$('#favorites').classList.contains('active')||state.favorites.has(p.id)) && (!q||[title(p),p.realWorldAddress||'',p.safe?.clue||'',...(p.tags||[])].join(' ').toLocaleLowerCase('pt-BR').includes(q)));}
 function render(){const list=visible();$('#filtered').textContent=list.length.toLocaleString('pt-BR');$('#count').textContent=`${state.places.length.toLocaleString('pt-BR')} locais · ${state.safes.length.toLocaleString('pt-BR')} códigos`;$('#progress').textContent=state.discovered.size.toLocaleString('pt-BR')+' descobertos';const pins=$('#pins');pins.innerHTML='';const resultBox=$('#results');const shown=list.slice(0,state.resultLimit);resultBox.innerHTML=shown.map(p=>'<button class="result-item" data-id="'+p.id+'"><span>'+escapeHtml(title(p))+'</span><small>'+escapeHtml((p.tags||[]).slice(0,2).join(' • ')||'Local comunitário')+'</small></button>').join('')||'<p class="result-hint">Nenhum local encontrado com esses filtros.</p>';$('#result-count').textContent=shown.length+' / '+list.length;if(list.length>shown.length)resultBox.insertAdjacentHTML('beforeend','<button class="more-results" id="more-results">Carregar mais locais</button>');$('#more-results')?.addEventListener('click',()=>{state.resultLimit+=12;render();});resultBox.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{const place=state.places.find(p=>p.id===el.dataset.id);if(place)select(place);});const bounds={x0:-32000,y0:-24000,w:40000,h:40000};for(const p of list){if(!p.inGameCoordinates)continue;const [x,y]=p.inGameCoordinates;const px=(x*2-bounds.x0)/bounds.w*100, py=(-y*2-bounds.y0)/bounds.h*100;if(px<0||px>100||py<0||py>100)continue;const el=document.createElement('button');el.className='pin '+(p.confidence==='SUPPORTED'?'supported':'unknown')+(state.favorites.has(p.id)?' fav':'')+(state.selected?.id===p.id?' selected':'');el.style.left=px+'%';el.style.top=py+'%';el.title=title(p);el.setAttribute('aria-label',title(p));el.innerHTML=state.favorites.has(p.id)?'★':'•';el.onclick=()=>select(p);pins.append(el);} }
-function select(p){state.selected=p;const fav=state.favorites.has(p.id);const confidence=p.confidence==='SUPPORTED'?'REFERÊNCIA APOIADA PELA COMUNIDADE':'REFERÊNCIA NÃO CONFIRMADA';$('#detail').innerHTML=`<button class="close" id="close">×</button><p class="eyebrow">DETALHE DO LOCAL</p><h2>${escapeHtml(title(p))}</h2><div class="tags">${(p.tags||[]).map(t=>`<span>${escapeHtml(t)}</span>`).join('')}<span class="approx">POSIÇÃO APROXIMADA</span><span class="confidence">${confidence}</span></div><div class="detail-block"><small>REGIÃO / REFERÊNCIA</small><p>${escapeHtml((p.inGameAddress||'').split(',').slice(1).join(',').trim()||'Região não identificada')}</p></div><div class="detail-block"><small>REFERÊNCIA NO MUNDO REAL</small><p>${escapeHtml(p.realWorldAddress||'Não informada')}</p><small class="hint">Referência visual; não representa localização exata no jogo.</small></div><div class="detail-block"><small>IDENTIFICAÇÃO</small><p>${p.id}</p></div><button class="save ${fav?'saved':''}" id="save">${fav?'★ Remover dos favoritos':'☆ Salvar nos favoritos'}</button><button class="discover" id="discover">Marcar como descoberto</button><div class="note-area"><label for="place-note">MINHAS ANOTAÇÕES</label><textarea id="place-note" placeholder="Dicas e observações deste local…"></textarea><small>Salvo neste navegador.</small></div><p class="source">Fonte: GTADB / Map GTA • CC BY 4.0</p>`;$('#discover').textContent=state.discovered.has(p.id)?'✓ Local descoberto':'Marcar como descoberto';$('#discover').classList.toggle('done',state.discovered.has(p.id));$('#place-note').value=state.notes[p.id]||'';$('#discover').onclick=()=>{if(state.discovered.has(p.id))state.discovered.delete(p.id);else state.discovered.add(p.id);localStorage.setItem('leonida-discovered',JSON.stringify([...state.discovered]));select(p);render();};$('#place-note').oninput=e=>{state.notes[p.id]=e.target.value;localStorage.setItem('leonida-notes',JSON.stringify(state.notes));};$('#close').onclick=()=>{state.selected=null;$('#detail').innerHTML='<div class="empty"><span>⌖</span><h3>Escolha um local</h3><p>Clique em um marcador no mapa ou selecione um resultado para ver os detalhes.</p></div>';render();};$('#save').onclick=()=>{if(fav)state.favorites.delete(p.id);else state.favorites.add(p.id);localStorage.setItem('leonida-favs',JSON.stringify([...state.favorites]));select(p);render();};render();}
+function select(p) {
+  state.selected = p;
+  const fav = state.favorites.has(p.id);
+  const confidence = p.confidence === 'SUPPORTED' ? 'REFERÊNCIA APOIADA PELA COMUNIDADE' : 'REFERÊNCIA NÃO CONFIRMADA';
+  const refLabel = p.safe ? 'COMO ENCONTRAR' : 'REFERÊNCIA NO MUNDO REAL';
+  const refText = p.safe ? (p.safe.where || 'Instrução não informada') : (p.realWorldAddress || 'Não informada');
+  const safePanel = p.safe ? `<div class="safe-panel"><div class="safe-code-row"><small>CÓDIGO DO COFRE</small><strong id="safe-code">••••</strong><button id="reveal-code">Revelar código</button></div><button id="reveal-clue" class="clue-toggle">Mostrar pista</button><p id="safe-clue" hidden>${escapeHtml(p.safe.clue || 'Pista não informada')}</p><a href="${escapeHtml(p.safe.url || '#')}" target="_blank" rel="noreferrer">Fonte e detalhes</a></div>` : '';
+  $('#detail').innerHTML = `
+    <button class="close" id="close">×</button>
+    <p class="eyebrow">${p.safe ? 'COFRE E CÓDIGO' : 'DETALHE DO LOCAL'}</p>
+    <h2>${escapeHtml(title(p))}</h2>
+    <div class="tags">${(p.tags || []).map(t => `<span>${escapeHtml(t)}</span>`).join('')}<span class="approx">POSIÇÃO APROXIMADA</span><span class="confidence">${confidence}</span></div>
+    <div class="detail-block"><small>REGIÃO / REFERÊNCIA</small><p>${escapeHtml((p.inGameAddress || '').split(',').slice(1).join(',').trim() || 'Região não identificada')}</p></div>
+    <div class="detail-block"><small>${refLabel}</small><p>${escapeHtml(refText)}</p><small class="hint">${p.safe ? 'Instruções comunitárias; posição aproximada.' : 'Referência visual; não representa localização exata no jogo.'}</small></div>
+    ${safePanel}
+    <div class="detail-block"><small>IDENTIFICAÇÃO</small><p>${escapeHtml(p.id)}</p></div>
+    <button class="save ${fav ? 'saved' : ''}" id="save">${fav ? '★ Remover dos favoritos' : '☆ Salvar nos favoritos'}</button>
+    <button class="discover" id="discover">Marcar como descoberto</button>
+    <div class="note-area"><label for="place-note">MINHAS ANOTAÇÕES</label><textarea id="place-note" placeholder="Dicas e observações deste local…"></textarea><small>Salvo neste navegador.</small></div>
+    <p class="source">${p.safe ? 'Fonte: GTA6SafeCode • CC BY 4.0' : 'Fonte: GTADB / Map GTA • CC BY 4.0'}</p>`;
+  $('#discover').textContent = state.discovered.has(p.id) ? '✓ Local descoberto' : 'Marcar como descoberto';
+  $('#discover').classList.toggle('done', state.discovered.has(p.id));
+  $('#place-note').value = state.notes[p.id] || '';
+  const revealCode = $('#reveal-code');
+  if (revealCode) revealCode.onclick = () => {
+    $('#safe-code').textContent = p.safe.code;
+    revealCode.textContent = 'Código revelado';
+    revealCode.disabled = true;
+  };
+  const revealClue = $('#reveal-clue');
+  if (revealClue) revealClue.onclick = () => {
+    const clue = $('#safe-clue');
+    clue.hidden = !clue.hidden;
+    revealClue.textContent = clue.hidden ? 'Mostrar pista' : 'Ocultar pista';
+  };
+  $('#discover').onclick = () => {
+    if (state.discovered.has(p.id)) state.discovered.delete(p.id);
+    else state.discovered.add(p.id);
+    localStorage.setItem('leonida-discovered', JSON.stringify([...state.discovered]));
+    select(p);
+    render();
+  };
+  $('#place-note').oninput = e => {
+    state.notes[p.id] = e.target.value;
+    localStorage.setItem('leonida-notes', JSON.stringify(state.notes));
+  };
+  $('#close').onclick = () => {
+    state.selected = null;
+    $('#detail').innerHTML = '<div class="empty"><span>⌖</span><h3>Escolha um local</h3><p>Clique em um marcador no mapa ou selecione um resultado para ver os detalhes.</p></div>';
+    render();
+  };
+  $('#save').onclick = () => {
+    if (fav) state.favorites.delete(p.id);
+    else state.favorites.add(p.id);
+    localStorage.setItem('leonida-favs', JSON.stringify([...state.favorites]));
+    select(p);
+    render();
+  };
+  render();
+}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 catEls.onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;state.category=b.dataset.cat;state.resultLimit=12;catEls.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();};
 $('#regions').onclick=e=>{const b=e.target.closest('[data-region]');if(!b)return;state.region=b.dataset.region;state.resultLimit=12;$('#regions').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();};
