@@ -43,10 +43,14 @@ function mapIconType(p){
   if(tags.has('atm'))return 'atm';
   if(tags.has('bank'))return 'bank';
   if(['hospital','pharmacy'].some(t=>tags.has(t)))return 'health';
-  if(['airport','bus','train','metro','metromover','marina'].some(t=>tags.has(t)))return 'transport';
+  if(['police','jail'].some(t=>tags.has(t)))return 'law';
+  if(['government','office','public'].some(t=>tags.has(t)))return 'civic';
+  if(['airport','airbase','bus','train','metro','metromover','marina','blimp'].some(t=>tags.has(t)))return 'transport';
   if(['natural','agriculture'].some(t=>tags.has(t)))return 'nature';
-  if(['industrial'].some(t=>tags.has(t)))return 'industrial';
-  if(['leisure','recreation','events','golf','tennis','racetrack','nightclub','stripclub'].some(t=>tags.has(t)))return 'activity';
+  if(['industrial','utilities','construction'].some(t=>tags.has(t)))return 'industrial';
+  if(['leisure','recreation','events','golf','tennis','racetrack','nightclub','stripclub','gym','ferriswheel','volleyball'].some(t=>tags.has(t)))return 'activity';
+  if(['landmark','church','sculpture','curiosity'].some(t=>tags.has(t)))return 'landmark';
+  if(['carwash','garage'].some(t=>tags.has(t)))return 'vehicle';
   return 'other';
 }
 const MAP_ICONS={
@@ -67,6 +71,9 @@ const MAP_ICONS={
  transport:'<path d="M3 2h10v12H3zM3 5h10M5 8h1M10 8h1M5 11h1M10 11h1"/>',
  nature:'<path d="M8 14V7M8 9C2 9 2 4 2 3c5 0 6 2 6 6M8 8c0-4 2-6 6-6 0 4-1 7-6 7"/>',
  industrial:'<path d="M2 14V7l4 2V6l4 3V4h4v10zM11 2h2"/>',
+ law:'<path d="M8 1 14 4v4c0 3-2.5 5.5-6 7-3.5-1.5-6-4-6-7V4z"/><path d="M8 4v5M5.5 6.5h5"/>',
+ civic:'<path d="m1 5 7-4 7 4zM2 14h12M3 6v7M6 6v7M10 6v7M13 6v7"/>',
+ landmark:'<path d="M2 14h12M3 12h10M4 12V7l4-4 4 4v5"/><path d="M7 12V9h2v3"/>',
  activity:'<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c3 3 3 9 0 12M8 2c-3 3-3 9 0 12"/>',
  other:'<circle cx="8" cy="8" r="5"/><path d="M8 5v6M5 8h6"/>'
 };
