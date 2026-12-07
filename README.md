@@ -11,11 +11,11 @@ Mapa comunitário independente de GTA VI, adaptado para português brasileiro. O
 
 O catálogo comunitário de 5.723 locais (snapshot do Leonida Atlas v0.8.6) está versionado em quatro arquivos JSON, junto com o mapa-base SVG. O site não depende de carregar esses arquivos do servidor de terceiros. As posições são aproximadas e os registros marcados como UNKNOWN não devem ser tratados como confirmados.
 
-A interface inclui mapa 2D com busca, filtros, favoritos, anotações, progresso de descoberta, importação/exportação de backup e uma visualização 3D experimental com rotação, zoom e seleção de marcadores. Favoritos, locais descobertos e anotações ficam salvos localmente no navegador. Use Exportar/Importar para fazer backup do progresso.
+A interface inclui mapa 2D com busca, filtros, favoritos, anotações, progresso de descoberta, importação/exportação de backup, visualização 3D experimental com rotação/zoom/seleção de marcadores e um catálogo de 113 cofres e códigos. Os códigos e pistas ficam ocultos até o usuário pedir para revelá-los. Favoritos, locais descobertos e anotações ficam salvos localmente no navegador. Use Exportar/Importar para fazer backup do progresso.
 
 ## Testes de integridade
 
-Execute `npm test` para verificar os 5.723 registros, IDs únicos, coordenadas e presença do mapa-base. A mesma validação roda automaticamente antes da publicação.
+Execute `npm test` para verificar os 5.723 locais e os 113 códigos, IDs únicos, coordenadas e presença do mapa-base. A mesma validação roda automaticamente antes da publicação.
 
 ## Créditos e licenças
 
