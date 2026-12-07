@@ -1,7 +1,7 @@
 import './style.css';
 
 const DATA_FILES = [1, 2, 3, 4].map(n => `${import.meta.env.BASE_URL}data/landmarks-${n}.json`);
-const MAP_URL = 'https://raw.githubusercontent.com/lmdatech/gta6-leonida-atlas/main/public/assets/gta6-leonida-atlas/basemap.svg';
+const MAP_URL = `${import.meta.env.BASE_URL}assets/basemap.svg`;
 const $ = (s) => document.querySelector(s);
 const state = { places: [], query: '', category: 'all', selected: null, favorites: new Set(JSON.parse(localStorage.getItem('leonida-favs') || '[]')), discovered: new Set(JSON.parse(localStorage.getItem('leonida-discovered') || '[]')), notes: JSON.parse(localStorage.getItem('leonida-notes') || '{}'), region: 'all' };
 const categories = { all:'Todas', hotel:'Hotéis', restaurant:'Restaurantes', retail:'Comércio', nature:'Natureza', transport:'Transporte', residential:'Residencial', industrial:'Indústria', service:'Serviços', other:'Outros' };
