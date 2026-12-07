@@ -5,7 +5,10 @@ import { dirname, resolve } from 'node:path';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expectedCount = 5723;
 const ids = new Set();
-let count = 0;\nlet positioned = 0;\nlet unpositioned = 0;\nlet outsideMap = 0;
+let count = 0;
+let positioned = 0;
+let unpositioned = 0;
+let outsideMap = 0;
 
 for (let part = 1; part <= 4; part += 1) {
   const path = resolve(root, 'public', 'data', `landmarks-${part}.json`);
@@ -15,7 +18,16 @@ for (let part = 1; part <= 4; part += 1) {
   for (const place of data.landmarks) {
     if (!place.id || ids.has(place.id)) throw new Error(`ID ausente ou duplicado: ${place.id}`);
     ids.add(place.id);
-    if (place.inGameCoordinates == null) {\n      unpositioned += 1;\n    } else {\n      if (!Array.isArray(place.inGameCoordinates) || place.inGameCoordinates.length !== 2 || !place.inGameCoordinates.every(Number.isFinite)) {\n        throw new Error(`Coordenadas inválidas no local ${place.id}`);\n      }\n      positioned += 1;\n      const [x, y] = place.inGameCoordinates;\n      if (x * 2 < -32000 || x * 2 > 8000 || -y * 2 < -24000 || -y * 2 > 16000) outsideMap += 1;\n    }
+    if (place.inGameCoordinates == null) {
+      unpositioned += 1;
+    } else {
+      if (!Array.isArray(place.inGameCoordinates) || place.inGameCoordinates.length !== 2 || !place.inGameCoordinates.every(Number.isFinite)) {
+        throw new Error(`Coordenadas inválidas no local ${place.id}`);
+      }
+      positioned += 1;
+      const [x, y] = place.inGameCoordinates;
+      if (x * 2 < -32000 || x * 2 > 8000 || -y * 2 < -24000 || -y * 2 > 16000) outsideMap += 1;
+    }
     if (!Array.isArray(place.tags)) throw new Error(`Tags ausentes no local ${place.id}`);
     count += 1;
   }
