@@ -1,5 +1,21 @@
-# Leonida Explorer (PT-BR)
+# Leonida Explorer — PT-BR
 
-Atlas comunitário independente de GTA VI, em português brasileiro. Projeto em desenvolvimento baseado no Leonida Atlas de lmdatech, sob AGPL-3.0-only. Dados cartográficos comunitários derivados de GTADB / Map GTA sob CC BY 4.0. Posições são aproximadas e locais sem coordenadas permanecem sem marcador.
+Mapa comunitário independente de GTA VI, adaptado para português brasileiro. O catálogo e a cartografia são derivados do projeto [Leonida Atlas](https://github.com/lmdatech/gta6-leonida-atlas) e de GTADB / Map GTA. A posição dos locais é aproximada; registros sem coordenadas não recebem marcadores.
 
-Este é um projeto de fãs, sem afiliação ou endosso da Rockstar Games ou Take-Two Interactive.
+## Executar
+
+- Node.js 20+ instalado
+- `npm install`
+- `npm run dev`
+- `npm run build`
+
+O catálogo e o mapa-base são carregados do repositório público de origem. Favoritos ficam salvos localmente no navegador.
+
+## Créditos e licenças
+
+- Código adaptado da base Leonida Atlas, Copyright (C) 2026 Emanuel de Almeida, AGPL-3.0-only: https://github.com/lmdatech/gta6-leonida-atlas
+- Dados GTADB / Map GTA, CC BY 4.0: https://map.gtadb.org e https://creativecommons.org/licenses/by/4.0/
+- Cartografia é comunitária, aproximada e não oficial.
+- Projeto de fãs sem afiliação ou endosso da Rockstar Games / Take-Two Interactive.
+
+Este projeto contém modificações próprias; alterações devem ser identificadas e o código-fonte correspondente disponibilizado conforme AGPL-3.0-only.
