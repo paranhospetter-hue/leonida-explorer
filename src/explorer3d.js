@@ -57,16 +57,17 @@ export function mountExplorer3D(container, places, mapUrl, onSelect) {
   const dummy = new THREE.Object3D();
   const supported = new THREE.Color('#f0ca7d');
   const unknown = new THREE.Color('#8ca89a');
+  const safeColor = new THREE.Color('#c6a0e8');
 
   points.forEach((place, index) => {
     const [rawX, rawY] = place.inGameCoordinates;
     const x = ((rawX * 2 + 32000) / 40000 - 0.5) * 20;
     const z = ((-rawY * 2 + 24000) / 40000 - 0.5) * 20;
     dummy.position.set(x, 0.12, z);
-    dummy.scale.setScalar(place.confidence === 'SUPPORTED' ? 1.15 : 0.85);
+    dummy.scale.setScalar(place.safe ? 1.35 : (place.confidence === 'SUPPORTED' ? 1.15 : 0.85));
     dummy.updateMatrix();
     markers.setMatrixAt(index, dummy.matrix);
-    markers.setColorAt(index, place.confidence === 'SUPPORTED' ? supported : unknown);
+    markers.setColorAt(index, place.safe ? safeColor : (place.confidence === 'SUPPORTED' ? supported : unknown));
   });
   markers.instanceMatrix.needsUpdate = true;
   if (markers.instanceColor) markers.instanceColor.needsUpdate = true;
