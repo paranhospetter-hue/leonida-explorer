@@ -9,7 +9,7 @@ Mapa comunitário independente de GTA VI, adaptado para português brasileiro. O
 - `npm run dev`
 - `npm run build`
 
-O catálogo e o mapa-base são carregados do repositório público de origem. Favoritos ficam salvos localmente no navegador.
+O catálogo completo de 5.723 locais (em quatro arquivos JSON) e o mapa-base SVG estão versionados neste repositório; o site não depende de carregar esses arquivos do servidor de terceiros. Favoritos, locais descobertos e anotações ficam salvos localmente no navegador. Use Exportar/Importar para fazer backup do progresso.
 
 ## Créditos e licenças
 
