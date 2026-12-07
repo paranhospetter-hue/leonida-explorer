@@ -3,7 +3,8 @@ import './style.css';
 const DATA_FILES = [1, 2, 3, 4].map(n => `${import.meta.env.BASE_URL}data/landmarks-${n}.json`);
 const MAP_URL = `${import.meta.env.BASE_URL}assets/basemap.svg`;
 const $ = (s) => document.querySelector(s);
-function readSaved(key, fallback) { try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value ?? fallback; } catch { return fallback; } }\nconst state = { places: [], query: '', category: 'all', selected: null, favorites: new Set(readSaved('leonida-favs', [])), discovered: new Set(readSaved('leonida-discovered', [])), notes: readSaved('leonida-notes', {}), region: 'all' };
+function readSaved(key, fallback) { try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return value ?? fallback; } catch { return fallback; } }
+const state = { places: [], query: '', category: 'all', selected: null, favorites: new Set(readSaved('leonida-favs', [])), discovered: new Set(readSaved('leonida-discovered', [])), notes: readSaved('leonida-notes', {}), region: 'all' };
 const categories = { all:'Todas', hotel:'Hotéis', restaurant:'Alimentação', retail:'Comércio', nature:'Natureza', transport:'Transporte', residential:'Residencial', industrial:'Indústria', service:'Serviços', leisure:'Lazer e atrações', other:'Outros' };
 const app = $('#app');
 app.innerHTML = `
