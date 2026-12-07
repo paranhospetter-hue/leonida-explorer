@@ -39,13 +39,16 @@ function mapIconType(p){
   if(['guns','gun','weapons'].some(t=>tags.has(t)))return 'ammunation';
   if(['weapon-locker','weaponlocker'].some(t=>tags.has(t)))return 'weapon-locker';
   if(['gas'].some(t=>tags.has(t)))return 'gas-station';
-  if(['pay\'n\'spray','modshop','bikeshop','garage'].some(t=>tags.has(t)))return 'vehicle';
+  if(tags.has('pay\'n\'spray'))return 'paynspray';
+  if(tags.has('modshop'))return 'modshop-car';
+  if(tags.has('bikeshop'))return 'modshop-bike';
+  if(tags.has('garage'))return 'vehicle';
   if(['hair','tattoos'].some(t=>tags.has(t)))return 'barber';
   if(['clothes','clothing','shoes'].some(t=>tags.has(t)))return 'clothing-store';
   if(['food','fastfood','restaurant','bar','drinks','liquor'].some(t=>tags.has(t)))return 'food';
   if(['supermarket','vendor'].some(t=>tags.has(t)))return 'grocery';
   if(['electronics'].some(t=>tags.has(t)))return 'electronics-store';
-  if(['electronics','jewels','pawn','diamonds'].some(t=>tags.has(t)))return 'shop';
+  if(['jewels','pawn','diamonds'].some(t=>tags.has(t)))return 'shop';
   if(tags.has('atm'))return 'atm';
   if(tags.has('gym'))return 'gym';
   if(tags.has('golf'))return 'golf';
