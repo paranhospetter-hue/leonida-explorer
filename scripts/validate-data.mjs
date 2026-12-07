@@ -38,8 +38,10 @@ if (count !== expectedCount) throw new Error(`Catálogo incompleto: esperado ${e
 const safeData = JSON.parse(await readFile(resolve(root, 'public', 'data', 'safes.json'), 'utf8'));
 if (!Array.isArray(safeData.safes) || safeData.safes.length !== expectedSafes) throw new Error('Catálogo de cofres/códigos incompleto');
 let positionedSafes = 0;
+const safeSlugs = new Set();
 for (const safe of safeData.safes) {
-  if (!safe.slug || typeof safe.code !== 'string' || !safe.name) throw new Error('Registro de cofre/código inválido');
+  if (!safe.slug || safeSlugs.has(safe.slug) || typeof safe.code !== 'string' || !safe.code.trim() || !safe.name) throw new Error(`Registro de cofre/código inválido ou duplicado: ${safe.slug || '(sem slug)'}`);
+  safeSlugs.add(safe.slug);
   if (safe.inGameCoordinates != null) {
     if (!Number.isFinite(safe.inGameCoordinates.x) || !Number.isFinite(safe.inGameCoordinates.y)) throw new Error(`Coordenadas inválidas no cofre ${safe.slug}`);
     positionedSafes += 1;
