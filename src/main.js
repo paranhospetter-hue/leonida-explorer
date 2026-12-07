@@ -1,6 +1,6 @@
 import './style.css';
 
-const DATA_URL = 'https://raw.githubusercontent.com/lmdatech/gta6-leonida-atlas/main/public/assets/street-leonida/maps/gtadb-landmarks-c47b7af.json';
+const DATA_URL = 'https://raw.githubusercontent.com/lmdatech/gta6-leonida-atlas/v0.8.6/public/assets/street-leonida/maps/gtadb-landmarks-c47b7af.json';
 const MAP_URL = 'https://raw.githubusercontent.com/lmdatech/gta6-leonida-atlas/main/public/assets/gta6-leonida-atlas/basemap.svg';
 const $ = (s) => document.querySelector(s);
 const state = { places: [], query: '', category: 'all', selected: null, favorites: new Set(JSON.parse(localStorage.getItem('leonida-favs') || '[]')), discovered: new Set(JSON.parse(localStorage.getItem('leonida-discovered') || '[]')), notes: JSON.parse(localStorage.getItem('leonida-notes') || '{}'), region: 'all' };
