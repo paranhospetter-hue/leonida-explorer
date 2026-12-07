@@ -32,6 +32,7 @@ function visible(){const q=state.query.toLocaleLowerCase('pt-BR');const source=s
 function render(){const list=visible();$('#filtered').textContent=list.length.toLocaleString('pt-BR');$('#count').textContent=`${state.places.length.toLocaleString('pt-BR')} locais · ${state.safes.length.toLocaleString('pt-BR')} códigos`;$('#progress').textContent=state.discovered.size.toLocaleString('pt-BR')+' descobertos';const pins=$('#pins');pins.innerHTML='';const resultBox=$('#results');const shown=list.slice(0,state.resultLimit);resultBox.innerHTML=shown.map(p=>'<button class="result-item" data-id="'+p.id+'"><span>'+escapeHtml(title(p))+'</span><small>'+escapeHtml((p.tags||[]).slice(0,2).join(' • ')||'Local comunitário')+'</small></button>').join('')||'<p class="result-hint">Nenhum local encontrado com esses filtros.</p>';$('#result-count').textContent=shown.length+' / '+list.length;if(list.length>shown.length)resultBox.insertAdjacentHTML('beforeend','<button class="more-results" id="more-results">Carregar mais locais</button>');$('#more-results')?.addEventListener('click',()=>{state.resultLimit+=12;render();});resultBox.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>{const place=list.find(p=>p.id===el.dataset.id);if(place)select(place);});const bounds={x0:-32000,y0:-24000,w:40000,h:40000};for(const p of list){if(!p.inGameCoordinates)continue;const [x,y]=p.inGameCoordinates;const px=(x*2-bounds.x0)/bounds.w*100, py=(-y*2-bounds.y0)/bounds.h*100;if(px<0||px>100||py<0||py>100)continue;const el=document.createElement('button');el.className='pin '+(p.confidence==='SUPPORTED'?'supported':'unknown')+(p.safe?' safe-pin':'')+(state.favorites.has(p.id)?' fav':'')+(state.selected?.id===p.id?' selected':'');el.style.left=px+'%';el.style.top=py+'%';el.title=title(p);el.setAttribute('aria-label',title(p));el.innerHTML=state.favorites.has(p.id)?'★':(p.safe?'⌑':'•');el.onclick=()=>select(p);pins.append(el);} }
 function select(p) {
   state.selected = p;
+  $('#detail').classList.add('detail-open');
   const fav = state.favorites.has(p.id);
   const confidence = p.confidence === 'SUPPORTED' ? 'REFERÊNCIA APOIADA PELA COMUNIDADE' : 'REFERÊNCIA NÃO CONFIRMADA';
   const refLabel = p.safe ? 'COMO ENCONTRAR' : 'REFERÊNCIA NO MUNDO REAL';
@@ -78,6 +79,7 @@ function select(p) {
   };
   $('#close').onclick = () => {
     state.selected = null;
+    $('#detail').classList.remove('detail-open');
     $('#detail').innerHTML = '<div class="empty"><span>⌖</span><h3>Escolha um local</h3><p>Clique em um marcador no mapa ou selecione um resultado para ver os detalhes.</p></div>';
     render();
   };
