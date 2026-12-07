@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expectedCount = 5723;
+const expectedSafes = 113;
 const ids = new Set();
 let count = 0;
 let positioned = 0;
@@ -34,7 +35,12 @@ for (let part = 1; part <= 4; part += 1) {
 }
 
 if (count !== expectedCount) throw new Error(`Catálogo incompleto: esperado ${expectedCount}, encontrado ${count}`);
+const safeData = JSON.parse(await readFile(resolve(root, 'public', 'data', 'safes.json'), 'utf8'));
+if (!Array.isArray(safeData.safes) || safeData.safes.length !== expectedSafes) throw new Error('Catálogo de cofres/códigos incompleto');
+for (const safe of safeData.safes) {
+  if (!safe.slug || typeof safe.code !== 'string' || !safe.name) throw new Error('Registro de cofre/código inválido');
+}
 const svg = await readFile(resolve(root, 'public', 'assets', 'basemap.svg'), 'utf8');
 if (!svg.includes('<svg') || !svg.includes('viewBox=')) throw new Error('Mapa-base SVG inválido');
 
-console.log(`Validação concluída: ${count} locais (${positioned} com coordenadas, ${unpositioned} sem posição), IDs únicos, ${outsideMap} fora do recorte do mapa e mapa-base presente.`);
+console.log(`Validação concluída: ${count} locais (${positioned} com coordenadas, ${unpositioned} sem posição), IDs únicos, ${outsideMap} fora do recorte do mapa, ${safeData.safes.length} códigos e mapa-base presente.`);
